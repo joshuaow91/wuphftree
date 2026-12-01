@@ -1,0 +1,234 @@
+/*
+ * t3code's design system (MIT — pingdotgg/t3code, apps/web/src/index.css),
+ * ported into WUPHFtree and scoped to the chat. We import Tailwind's theme + utilities
+ * layers (NOT preflight — that would reset all of WUPHFtree; a scoped preflight is
+ * below), bring t3's @theme tokens (radius scale, fonts, animations, shadcn color
+ * names), and — per the requirement — source every COLOR from WUPHFtree's theme
+ * variables so the chat recolors live with the active Ghostty theme.
+ */
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import '@fontsource-variable/dm-sans';
+
+@source '../**/*.{ts,tsx}';
+/* The sidebar (src/sidebar/**) also uses Tailwind utilities — scan it so those
+   classes are generated. Utilities are global; only the preflight is chat-scoped. */
+@source '../../sidebar/**/*.{ts,tsx}';
+
+@theme inline {
+  --font-sans:
+    'DM Sans Variable', -apple-system, ExampleMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'SF Mono', 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+  /* Sidebar (.sx) — structural/hue tokens from the approved mock (sidebar-redesign.html).
+     The TEXT tokens bridge to the live theme vars (themeStore sets --text/-dim/-faint per
+     theme) so the sidebar stays legible in light mode — a fixed dark hex washed out there. */
+  --color-sx-bg: #12121c;
+  --color-sx-surface: #1c1d29;
+  --color-sx-chip: #23242f;
+  --color-sx-text: var(--text);
+  --color-sx-dim: var(--text-dim);
+  --color-sx-faint: var(--text-faint);
+  --color-sx-accent: #89b4fa;
+  --color-sx-green: #a6e3a1;
+  --color-sx-amber: #f2c170;
+  --color-sx-red: #f38ba8;
+  /* Shipped. Purple rather than another blue: the accent already means "working",
+     and merged-purple is the vocabulary GitHub uses for exactly this state. Kept on
+     the blue side of violet — Catppuccin's mauve (#cba6f7) reads as pink at dot size,
+     where hue barely registers and the red channel dominates. */
+  --color-sx-mauve: #a78bfa;
+  --color-sx-border: #2a2b3a;
+  --color-sx-rail: #33344a;
+  /* Derived tints — as tokens (not bg-[color-mix(...)] arbitrary values, which
+     Tailwind drops when a #hex sits inside the brackets). */
+  --color-sx-on: color-mix(in srgb, #89b4fa 9%, transparent);
+  --color-sx-needs: color-mix(in srgb, #f2c170 8%, transparent);
+  --color-sx-rail-live: color-mix(in srgb, #89b4fa 55%, #33344a);
+  --color-sx-rail-attn: color-mix(in srgb, #f2c170 55%, #33344a);
+  --color-sx-pr-green: color-mix(in srgb, #a6e3a1 13%, transparent);
+  --color-sx-pr-red: color-mix(in srgb, #f38ba8 13%, transparent);
+  --animate-sx-breathe: sx-breathe 1.8s ease-in-out infinite;
+  --animate-sx-pulse: sx-pulse 1.2s ease-out infinite;
+
+  /* Radius scale off one base (t3's --radius: 0.625rem). */
+  --radius: 0.625rem;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  --animate-skeleton: skeleton 2s -1s infinite linear;
+  --animate-status-pulse: status-pulse 2s infinite;
+  --animate-status-ping: status-ping 2s infinite;
+
+  /* Colors — bridged to WUPHFtree's Ghostty theme (themeStore rewrites these live).
+     shadcn "primary" is the brand accent; shadcn "accent" is the muted hover
+     surface (a subtle theme-aware overlay), NOT the brand color. */
+  /* Surfaces: t3's cards/popovers are RAISED (lighter than the page). WUPHFtree's
+     --bg-elevated is darker, so derive raised surfaces by lifting --bg toward
+     white — theme-aware and correctly ordered in a dark palette. */
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-card: color-mix(in srgb, var(--bg) 94%, white);
+  --color-card-foreground: var(--text);
+  --color-popover: color-mix(in srgb, var(--bg) 92%, white);
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--bg);
+  --color-secondary: color-mix(in srgb, var(--bg) 94%, white);
+  --color-secondary-foreground: var(--text);
+  --color-muted: color-mix(in srgb, var(--bg) 95%, white);
+  --color-muted-foreground: var(--text-faint);
+  --color-accent: color-mix(in srgb, var(--text) 8%, transparent);
+  --color-accent-foreground: var(--text);
+  --color-border: color-mix(in srgb, var(--text) 12%, transparent);
+  --color-input: color-mix(in srgb, var(--text) 14%, transparent);
+  --color-ring: var(--accent);
+  --color-destructive: var(--red);
+  --color-destructive-foreground: var(--text);
+  --color-success: var(--green);
+  --color-success-foreground: var(--bg);
+  --color-warning: var(--mauve);
+  --color-warning-foreground: var(--bg);
+  --color-info: var(--accent-dim);
+  --color-info-foreground: var(--bg);
+  --color-sidebar: var(--bg-alt);
+  --color-surface-raised: var(--bg-elevated);
+}
+
+@keyframes skeleton {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes status-pulse {
+  0%,
+  40% {
+    opacity: 1;
+    animation-timing-function: steps(6);
+  }
+  50%,
+  90% {
+    opacity: 0.5;
+    animation-timing-function: steps(6);
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes status-ping {
+  0% {
+    opacity: 0.9;
+    scale: 0.75;
+    animation-timing-function: steps(8);
+  }
+  40%,
+  100% {
+    opacity: 0;
+    scale: 2;
+  }
+}
+/* Sidebar dot states (mock). breathe = a working session's soft glow; pulse = the
+   "needs you" amber ring expanding out. */
+@keyframes sx-breathe {
+  0%,
+  100% {
+    opacity: 0.68;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes sx-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+
+/*
+ * Scoped preflight. t3's components assume Tailwind's global reset (border-box,
+ * zeroed margins, unstyled buttons/lists, the DM Sans base font). We reproduce
+ * the parts they rely on, confined to `.chat-t3` so nothing leaks into WUPHFtree.
+ *
+ * CRITICAL: this MUST live in @layer base — Tailwind's utilities are in
+ * @layer utilities, and unlayered rules beat all layered ones, so an unlayered
+ * reset would override every utility (bg-*, border-*, rounded-*) on the chat.
+ */
+@layer base {
+  .chat-t3 {
+    font-family: var(--font-sans);
+    color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+  .chat-t3,
+  .chat-t3 *,
+  .chat-t3 *::before,
+  .chat-t3 *::after {
+    box-sizing: border-box;
+    border: 0 solid var(--color-border);
+  }
+  .chat-t3 :where(h1, h2, h3, h4, h5, h6, p, pre, figure, blockquote, dl, dd) {
+    margin: 0;
+  }
+  .chat-t3 :where(ul, ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .chat-t3 :where(button) {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .chat-t3 :where(input, textarea) {
+    font: inherit;
+    color: inherit;
+    background: none;
+  }
+  .chat-t3 :where(pre, code, kbd, samp) {
+    font-family: var(--font-mono);
+  }
+  .chat-t3 :where(svg) {
+    display: block;
+  }
+
+  /* The sidebar is styled with Tailwind utilities but sits outside .chat-t3, so it
+     needs the same border/box reset — in @layer base so utilities (border-l-*,
+     bg-*) still override it. Without `border: 0 solid`, a `border-l` width leaves
+     the other three sides at the UA default width and they paint as a full box. */
+  .sidebar,
+  .sidebar *,
+  .sidebar *::before,
+  .sidebar *::after {
+    box-sizing: border-box;
+    border: 0 solid #2a2b3a;
+  }
+  .sidebar :where(button) {
+    appearance: none;
+    background: none;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .sidebar :where(svg) {
+    display: block;
+  }
+}

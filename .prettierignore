@@ -1,0 +1,7 @@
+node_modules
+out
+dist
+# Hand-formatted: compact one-line rules are deliberate.
+src/styles.css
+# Generated data.
+src/themes/ghostty-themes.json
